@@ -16,6 +16,8 @@
   --sun: #ffb64d;
   --sun-soft: rgba(255, 182, 77, 0.14);
   --dusk: #ff6b57;
+  --line-sunrise: #ffd166;
+  --line-sunset: #ff5a3c;
   --cool: #8fc3dd;
   --teal: #7fd4c8;
   --cn: #c8a06a;
@@ -589,11 +591,11 @@ body {
 }
 
 .swatch--sunrise {
-  background: var(--sun);
+  background: var(--line-sunrise);
 }
 
 .swatch--sunset {
-  background: var(--dusk);
+  background: var(--line-sunset);
 }
 
 .swatch--equator {

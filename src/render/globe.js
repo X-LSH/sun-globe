@@ -266,8 +266,8 @@ export class GlobeView {
       uniforms: {
         uMap: { value: null },
         uSunDir: { value: new Vector3(0, 0, 1) },
-        uSunrise: { value: new Color('#ffb64d') },
-        uSunset: { value: new Color('#ff6b57') },
+        uSunrise: { value: new Color('#ffd166') },
+        uSunset: { value: new Color('#ff5a3c') },
         uHorizon: { value: HORIZON_SIN },
         uLineWidth: { value: 1.35 },
         uSelectedBoost: { value: 1 },
