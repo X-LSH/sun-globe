@@ -1,0 +1,60 @@
+{
+  "generated": "2026-12-07",
+  "entries": [
+    {
+      "id": "natural-earth",
+      "name": "全球国界与海岸线",
+      "publisher": "Natural Earth 1:50m Cultural Vectors（经 world-atlas 转 TopoJSON）",
+      "url": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/",
+      "license": "Public Domain（Natural Earth）",
+      "retrieved": "2026-12-07",
+      "file": "world-countries.topo.json",
+      "checksum": "04342cdc1e3016bc",
+      "note": "中国、台湾、香港、澳门四个要素不在本图层绘制，改由 DataV 数据绘制，避免边界表述冲突。"
+    },
+    {
+      "id": "datav-china",
+      "name": "中国省级行政区边界（34 个省级行政区 + 南海诸岛断续线）",
+      "publisher": "阿里云 DataV.GeoAtlas，依据民政部《中华人民共和国行政区划代码》标准区划",
+      "url": "https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json",
+      "license": "阿里云 DataV.GeoAtlas 数据服务条款",
+      "retrieved": "2026-12-07",
+      "file": "china-provinces.geo.json",
+      "checksum": "99adfeded5223848",
+      "note": "原始响应原样保存（未改几何、未改坐标系）。含 34 个省级行政区与 1 组南海诸岛断续线。"
+    },
+    {
+      "id": "geonames",
+      "name": "城市坐标与人口",
+      "publisher": "GeoNames cities1000（经 all-the-cities 打包）",
+      "url": "https://download.geonames.org/export/dump/",
+      "license": "CC BY 4.0（GeoNames）",
+      "retrieved": "2026-12-07",
+      "file": "cities.json",
+      "checksum": "39953f411fe144e8",
+      "note": "共 239 个城市点，坐标由 GeoNames 自动解析（不手写），中文名为人工对照。"
+    },
+    {
+      "id": "noaa",
+      "name": "太阳位置与日出日落算法",
+      "publisher": "NOAA Global Monitoring Laboratory, Solar Calculator",
+      "url": "https://gml.noaa.gov/grad/solcalc/calcdetails.html",
+      "license": "公有领域（美国政府作品）",
+      "retrieved": "2026-12-07",
+      "file": "src/core/astro.js",
+      "checksum": "—",
+      "note": "赤纬、均时差、时角按 NOAA 文档逐项实现；日出日落改用步进 + 二分求根。"
+    },
+    {
+      "id": "tzdata",
+      "name": "时区边界与时区规则",
+      "publisher": "IANA tzdata（经 tz-lookup 6.1.25 与浏览器 Intl 时区数据库）",
+      "url": "https://www.iana.org/time-zones",
+      "license": "Public Domain / tz-lookup MIT",
+      "retrieved": "2026-12-07",
+      "file": "vendor/tz-lookup.mjs",
+      "checksum": "2ae932a8eb4b66f2",
+      "note": "时区边界离线查询；夏令时偏移由浏览器内建 Intl 时区库计算。"
+    }
+  ]
+}

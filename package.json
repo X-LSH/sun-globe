@@ -1,0 +1,26 @@
+{
+  "name": "sun-globe",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive 3D globe for worldwide sunrise / sunset lookup",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build:data": "node tools/build-data.mjs",
+    "smoke": "node tools/smoke.mjs",
+    "probe": "node tools/probe.mjs",
+    "fetch:reference": "node tools/fetch-reference.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0",
+    "tz-lookup": "^6.1.25"
+  },
+  "devDependencies": {
+    "all-the-cities": "^3.1.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

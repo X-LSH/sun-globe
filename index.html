@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>日照地球 · 全球日出日落查询</title>
+    <meta
+      name="description"
+      content="可缩放、可拖拽的三维地球模型，按日期与地点查询全球任意位置的当地时间、日出日落与昼夜分界。"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%230d2033'/%3E%3Cpath d='M12 2a10 10 0 0 0 0 20z' fill='%23ffb64d'/%3E%3C/svg%3E"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%230d2033'/%3E%3Cpath d='M12 2a10 10 0 0 0 0 20z' fill='%23ffb64d'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three.module.js" } }
+    </script>
+  </head>
+  <body>
+    <main id="stage">
+      <canvas id="globe" aria-label="三维地球模型"></canvas>
+      <canvas id="labels" aria-hidden="true"></canvas>
+
+      <div id="hud">
+        <header id="brand">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.2" />
+            <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" opacity="0.55" />
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.2" />
+            <circle cx="17.5" cy="6.5" r="1.6" fill="currentColor" />
+          </svg>
+          <div class="brand-text">
+            <h1>日照地球</h1>
+            <p>Sunrise &amp; Sunset Globe · 全球任意地点昼夜查询</p>
+          </div>
+        </header>
+
+        <section id="panel" class="panel" aria-label="查询面板">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" class="search-icon" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+              <path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+            <input
+              id="search"
+              type="search"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="搜索城市：北京 / Lhasa / 悉尼…"
+              aria-label="搜索城市"
+              aria-expanded="false"
+              aria-controls="search-results"
+              role="combobox"
+            />
+            <ul id="search-results" role="listbox" aria-label="搜索结果" hidden></ul>
+          </div>
+
+          <article id="place" class="place" aria-live="polite">
+            <div class="place-head">
+              <div>
+                <h2 id="place-name">—</h2>
+                <p id="place-region" class="muted">点选地球上的城市，或使用上方搜索</p>
+              </div>
+              <button id="btn-locate" class="ghost" title="回到所选地点" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.6" />
+                  <circle cx="12" cy="12" r="2" fill="currentColor" />
+                  <path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="clock-row">
+              <div class="clock">
+                <span id="local-time">--:--</span>
+                <span id="local-seconds">:--</span>
+              </div>
+              <div class="clock-meta">
+                <span id="local-date">—</span>
+                <span id="local-zone" class="muted">—</span>
+              </div>
+            </div>
+
+            <dl class="sun-grid">
+              <div class="sun-item sunrise">
+                <dt>日出</dt>
+                <dd id="sun-rise">—</dd>
+              </div>
+              <div class="sun-item sunset">
+                <dt>日落</dt>
+                <dd id="sun-set">—</dd>
+              </div>
+              <div class="sun-item">
+                <dt>白昼</dt>
+                <dd id="sun-length">—</dd>
+              </div>
+              <div class="sun-item">
+                <dt>太阳正午</dt>
+                <dd id="sun-noon">—</dd>
+              </div>
+            </dl>
+
+            <dl class="detail-list">
+              <div><dt>民用晨光 / 暮光</dt><dd id="tw-civil">—</dd></div>
+              <div><dt>航海晨光 / 暮光</dt><dd id="tw-nautical">—</dd></div>
+              <div><dt>太阳高度角</dt><dd id="sun-alt">—</dd></div>
+              <div><dt>太阳方位角</dt><dd id="sun-az">—</dd></div>
+            </dl>
+
+            <p id="place-note" class="note" hidden></p>
+          </article>
+
+          <section class="timebox" aria-label="时间控制">
+            <div class="timebox-head">
+              <h3>观测时刻</h3>
+              <button id="btn-live" class="seg-btn is-on" aria-pressed="true">实时</button>
+            </div>
+
+            <div class="utc-row">
+              <span id="utc-time" class="utc-clock">--:--:--</span>
+              <span class="muted">UTC</span>
+              <span id="utc-date" class="muted"></span>
+            </div>
+
+            <input type="date" id="date-input" aria-label="日期（UTC）" />
+            <input
+              type="range"
+              id="time-range"
+              min="0"
+              max="1439"
+              step="1"
+              value="720"
+              aria-label="UTC 时间（分钟）"
+            />
+            <div class="range-labels"><span>00:00</span><span>12:00</span><span>23:59</span></div>
+
+            <div class="timebox-foot">
+              <div class="seg" role="group" aria-label="时间步进">
+                <button class="seg-btn" data-day="-1">−1 天</button>
+                <button class="seg-btn" data-day="1">+1 天</button>
+              </div>
+              <div class="seg" role="group" aria-label="时间流速">
+                <button class="seg-btn" data-speed="0">暂停</button>
+                <button class="seg-btn is-on" data-speed="1">1×</button>
+                <button class="seg-btn" data-speed="180">180×</button>
+                <button class="seg-btn" data-speed="1200">1200×</button>
+              </div>
+            </div>
+            <p class="hint">「实时」跟随时钟；选「180×」可从任意时刻起快进，看晨昏线随地球自转扫过地表。</p>
+          </section>
+        </section>
+
+        <aside id="side">
+          <section class="panel legend" aria-label="图例">
+            <h3>图例</h3>
+            <ul>
+              <li><i class="swatch swatch--sunrise"></i>日出线（太阳升起的一侧）</li>
+              <li><i class="swatch swatch--sunset"></i>日落线（太阳落下的一侧）</li>
+              <li><i class="swatch swatch--equator"></i>赤道</li>
+              <li><i class="swatch swatch--tropic"></i>南北回归线</li>
+              <li><i class="swatch swatch--polar"></i>南北极圈</li>
+              <li><i class="swatch swatch--cn"></i>中国省级行政区界</li>
+            </ul>
+            <div class="toggle-row">
+              <label class="switch">
+                <input type="checkbox" id="toggle-rotate" />
+                <span>自动旋转视角</span>
+              </label>
+            </div>
+          </section>
+
+          <section class="panel sources" aria-label="数据来源">
+            <details>
+              <summary>
+                <span>数据来源与版本</span>
+                <span id="sources-date" class="muted"></span>
+              </summary>
+              <div id="sources-list" class="sources-list"></div>
+            </details>
+          </section>
+
+          <footer class="foot">
+            <span>拖拽旋转 · 滚轮缩放 · 点选地点</span>
+          </footer>
+        </aside>
+      </div>
+
+      <div id="loader" class="loader">
+        <div class="loader-inner">
+          <div class="loader-ring" aria-hidden="true"></div>
+          <p id="loader-text">正在加载地理数据…</p>
+        </div>
+      </div>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
