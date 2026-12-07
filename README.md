@@ -89,6 +89,22 @@ tools/                静态服务器、数据构建、冒烟测试、调试探�
 tests/                单元测试与离线夹具
 ```
 
+## 部署
+
+本机到 `github.com:443` 的 CONNECT 被代理拦截（`git push` 走不通），因此部署脚本改走 GitHub REST API
+（api.github.com 可用）：逐个上传 blob → 建 tree/commit → 更新 `refs/heads/main` → 开启 Pages。
+
+```bash
+npm run deploy        # 需要 gh 已登录；幂等，重复执行只会推新增提交
+npm run deploy -- --dry   # 干跑，只看会推哪些提交
+```
+
+推送完成后脚本会等 Pages 构建结束并打印线上地址；如需对线上地址做回归：
+
+```bash
+npm run smoke -- https://x-lsh.github.io/sun-globe/
+```
+
 ## 数据更新
 
 `.tmp/` 下的原始下载件不随仓库分发，需要时按下面步骤重新获取（`data/` 里的现成文件可直接使用）：

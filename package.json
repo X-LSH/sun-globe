@@ -10,7 +10,8 @@
     "build:data": "node tools/build-data.mjs",
     "smoke": "node tools/smoke.mjs",
     "probe": "node tools/probe.mjs",
-    "fetch:reference": "node tools/fetch-reference.mjs"
+    "fetch:reference": "node tools/fetch-reference.mjs",
+    "deploy": "node tools/deploy-pages.mjs"
   },
   "dependencies": {
     "three": "^0.187.0",
