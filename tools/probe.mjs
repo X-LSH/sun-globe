@@ -3,7 +3,8 @@
  * 用法：node tools/probe.mjs "表达式" [--shot 文件名]
  */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,8 +19,9 @@ const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 mkdirSync(SHOTS, { recursive: true });
 
-const profile = resolve(ROOT, `.tmp/probe-${PORT}`);
-rmSync(profile, { recursive: true, force: true });
+// 固定的临时 profile：不删目录（删除会被沙箱拦），复用同一个即可
+// 每次用独立 profile，避免上一次 Chrome 未退干净时锁住目录；只创建不删除
+const profile = resolve(tmpdir(), `sun-globe-probe-${Date.now()}`);
 const chrome = spawn(
   CHROME,
   [
@@ -107,5 +109,4 @@ main()
     }
     chrome.kill();
     await sleep(200);
-    if (existsSync(profile)) rmSync(profile, { recursive: true, force: true });
   });

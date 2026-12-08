@@ -10,8 +10,8 @@ import { decodeTopology, polygonsOf, collectArcIndices } from './topojson.js';
 export const PALETTE = {
   ocean: '#0f3149',
   oceanDeep: '#0a2237',
-  land: '#3b4d40',
-  landIce: '#93a5a0',
+  land: '#3f4448',
+  landIce: '#a9b1b3',
   coast: '#b6dcef',
   border: '#7ba0b3',
   province: '#4d6b78',

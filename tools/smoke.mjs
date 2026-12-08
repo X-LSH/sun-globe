@@ -9,7 +9,8 @@
  * 用法：node tools/smoke.mjs [url]
  */
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -29,8 +30,9 @@ if (!CHROME) {
   process.exit(1);
 }
 mkdirSync(SHOTS, { recursive: true });
-const profile = resolve(ROOT, `.tmp/chrome-${PORT}`);
-rmSync(profile, { recursive: true, force: true });
+// 固定临时 profile：不删目录（删除会被沙箱拦）
+// 每次用独立 profile，避免锁目录；只创建不删除
+const profile = resolve(tmpdir(), `sun-globe-smoke-${Date.now()}`);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -354,5 +356,4 @@ main()
     }
     chrome.kill();
     await sleep(300);
-    rmSync(profile, { recursive: true, force: true });
   });

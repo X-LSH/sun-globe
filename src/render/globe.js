@@ -80,7 +80,7 @@ void main() {
   float sunUp = clamp(s, 0.0, 1.0);
   vec3 dayCol = tex * (0.64 + 0.98 * pow(sunUp, 1.10));
   // 直射区偏暖、边缘偏冷，比单纯提亮更像「阳光照到」
-  dayCol *= mix(vec3(0.94, 0.97, 1.05), vec3(1.07, 1.02, 0.93), smoothstep(0.15, 0.95, sunUp));
+  dayCol *= mix(vec3(0.95, 0.98, 1.04), vec3(1.05, 1.01, 0.95), smoothstep(0.15, 0.95, sunUp));
   vec3 nightCol = tex * 0.15 + vec3(0.006, 0.013, 0.034);
   vec3 col = mix(nightCol, dayCol, day);
 
