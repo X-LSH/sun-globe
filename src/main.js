@@ -93,7 +93,7 @@ async function boot() {
   });
   view.onAfterRender = () => {
     updateLatitudeLabels(view);
-    if (labels) labels.render(view, { distance: view.distance });
+    if (labels) labels.render(view, { distance: view.distance, sunDir: view.sunDirection });
   };
 
   step('正在生成球面网格…');
@@ -128,9 +128,9 @@ async function boot() {
   wireUI(view);
   syncControls();
 
-  // 初始视角对准向阳面：太阳直射点偏东 30°，昼夜各占一半
+  // 初始视角：太阳直射点偏东 48°，晨昏线落在视野内 42° 处，昼夜两侧都能看到
   const sun0 = subsolarPoint(simNow());
-  view.azimuth = sun0.lon + 30;
+  view.azimuth = sun0.lon + 50;
   view.targetAzimuth = view.azimuth;
   view.elevation = Math.max(-30, Math.min(30, sun0.lat * 0.6));
   view.targetElevation = view.elevation;

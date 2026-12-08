@@ -36,6 +36,7 @@ import {
 
 import { vec3ToLonLat, lonLatToVec3, pushDensified, DEG } from '../core/geo.js';
 import { buildArcSegments, buildRingSegments } from './earth.js';
+import { patchDayNight } from './daynight.js';
 /** 视地平线：太阳中心几何高度角 −0.833°（34′ 折射 + 16′ 太阳半径） */
 export const HORIZON_SIN = Math.sin(-0.833 * DEG);
 
@@ -74,15 +75,18 @@ void main() {
 
   float s = dot(n, uSunDir);              // sin(太阳高度角)
 
-  // 昼夜：从视地平线附近开始过渡，暗侧仍保留极淡的地形
-  float day = smoothstep(uHorizon - 0.15, uHorizon + 0.055, s);
-  vec3 dayCol = tex * (0.50 + 1.05 * pow(clamp(s, 0.0, 1.0), 1.35));
-  vec3 nightCol = tex * 0.20 + vec3(0.020, 0.036, 0.068);
+  // 昼夜：过渡带压到约 6°，昼侧更亮、夜侧更沉，二者在亮度与色温上都要拉开
+  float day = smoothstep(uHorizon - 0.075, uHorizon + 0.035, s);
+  float sunUp = clamp(s, 0.0, 1.0);
+  vec3 dayCol = tex * (0.64 + 0.98 * pow(sunUp, 1.10));
+  // 直射区偏暖、边缘偏冷，比单纯提亮更像「阳光照到」
+  dayCol *= mix(vec3(0.94, 0.97, 1.05), vec3(1.07, 1.02, 0.93), smoothstep(0.15, 0.95, sunUp));
+  vec3 nightCol = tex * 0.15 + vec3(0.006, 0.013, 0.034);
   vec3 col = mix(nightCol, dayCol, day);
 
   // 晨昏暖带（贴着晨昏线，只在向阳一侧略有厚度）
-  float tw = exp(-pow((s - uHorizon) / 0.10, 2.0));
-  col += vec3(0.30, 0.13, 0.05) * tw * 0.9;
+  float tw = exp(-pow((s - uHorizon) / 0.075, 2.0));
+  col += vec3(0.30, 0.13, 0.05) * tw * 0.85;
 
   // 日出线 / 日落线：以视地平线为基准，用屏幕空间导数控制线宽
   float d = s - uHorizon;
@@ -202,6 +206,8 @@ export class GlobeView {
     this.selected = null;
 
     this.sunDirection = new Vector3(0, 0, 1);
+    // 所有「昼夜感知」材质共享这一个 uniform 引用
+    this.sunUniform = { value: this.sunDirection };
     this._initScene();
     this._initInput();
 
@@ -319,22 +325,23 @@ export class GlobeView {
   }
 
   _lineMaterial(color, opacity, dashed = false, dashSize = 0.012, gapSize = 0.01) {
-    if (dashed) {
-      return new LineDashedMaterial({
-        color: new Color(color),
-        transparent: true,
-        opacity,
-        depthWrite: false,
-        dashSize,
-        gapSize,
-      });
-    }
-    return new LineBasicMaterial({
-      color: new Color(color),
-      transparent: true,
-      opacity,
-      depthWrite: false,
-    });
+    const mat = dashed
+      ? new LineDashedMaterial({
+          color: new Color(color),
+          transparent: true,
+          opacity,
+          depthWrite: false,
+          dashSize,
+          gapSize,
+        })
+      : new LineBasicMaterial({
+          color: new Color(color),
+          transparent: true,
+          opacity,
+          depthWrite: false,
+        });
+    // 夜侧线条更亮、昼侧退到背景，昼夜对比才不会糊成一片
+    return patchDayNight(mat, this.sunUniform, { dayAlpha: 0.42, lo: -0.05, hi: 0.26 });
   }
 
   _addLines(positions, material, name, computeDash = false) {
@@ -463,6 +470,8 @@ export class GlobeView {
         depthWrite: false,
         opacity: 0.95,
       });
+      // 昼侧城市点淡出（让太阳照到的地方像白天），夜侧保持亮点
+      patchDayNight(mat, this.sunUniform, { dayAlpha: 0.34, lo: -0.08, hi: 0.2 });
       const points = new Points(geo, mat);
       points.renderOrder = 2;
       group.add(points);

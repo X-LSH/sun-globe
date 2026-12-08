@@ -48,7 +48,7 @@ export class LabelLayer {
 
   /**
    * @param {import('../render/globe.js').GlobeView} view
-   * @param {{distance:number}} state
+   * @param {{distance:number, sunDir?:{x:number,y:number,z:number}}} state
    */
   render(view, state) {
     const ctx = this.ctx;
@@ -56,6 +56,19 @@ export class LabelLayer {
     if (!w || !h) return;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
+
+    const sun = state.sunDir;
+    const DEG = Math.PI / 180;
+    // 昼侧标签全亮（靠投影增强可读性），夜侧压到 55%，避免暗面被文字填满
+    const alphaAt = (lon, lat) => {
+      if (!sun) return 1;
+      const phi = lat * DEG;
+      const lam = lon * DEG;
+      const cp = Math.cos(phi);
+      const lit = cp * Math.sin(lam) * sun.x + Math.sin(phi) * sun.y + cp * Math.cos(lam) * sun.z;
+      const t = Math.min(1, Math.max(0, (lit + 0.05) / 0.25));
+      return 0.55 + 0.45 * (t * t * (3 - 2 * t));
+    };
 
     const zoomIn = state.distance < 2.35;
     const zoomOut = state.distance > 2.9;
@@ -121,6 +134,7 @@ export class LabelLayer {
 
       const isSelected = item.id === this.selectedId;
       ctx.save();
+      ctx.globalAlpha = isSelected ? 1 : alphaAt(item.lon, item.lat);
       if (isSelected) {
         ctx.shadowColor = 'rgba(255,214,140,0.85)';
         ctx.shadowBlur = 12;

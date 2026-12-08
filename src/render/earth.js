@@ -8,10 +8,10 @@ import { lonLatToVec3, pushDensified, ringArea, labelPointOfRing, createRingInde
 import { decodeTopology, polygonsOf, collectArcIndices } from './topojson.js';
 
 export const PALETTE = {
-  ocean: '#0c2740',
+  ocean: '#0f3149',
   oceanDeep: '#0a2237',
-  land: '#33463c',
-  landIce: '#b9c9c6',
+  land: '#3b4d40',
+  landIce: '#93a5a0',
   coast: '#b6dcef',
   border: '#7ba0b3',
   province: '#4d6b78',
